@@ -1,14 +1,8 @@
 package com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.service;
 
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.EmployeeDTO;
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.RegisterDTO;
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.entity.Employee;
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.repository.EmployeeRepository;
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.repository.UserRepository;
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.mapper.EmployeeMapper;
-
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,70 +10,48 @@ import java.util.List;
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
-    private final UserRepository userRepository;
-    private final EmployeeMapper employeeMapper;
-    private final UserService userService;
 
-    public EmployeeService(EmployeeRepository employeeRepository,
-                           UserRepository userRepository,
-                           EmployeeMapper employeeMapper,
-                           UserService userService) {
-
+    public EmployeeService(EmployeeRepository employeeRepository)
+    {
         this.employeeRepository = employeeRepository;
-        this.userRepository = userRepository;
-        this.employeeMapper = employeeMapper;
-        this.userService = userService;
     }
 
-    // Add employee
-    public void addEmployee(RegisterDTO dto) {
-        userService.registerEmployee(dto);
+    // Add Employee
+    public Employee saveEmployee(Employee employee) {
+        return employeeRepository.save(employee);
     }
 
-    // Get all employees
-    public List<EmployeeDTO> getAllEmployees() {
-
-        return employeeRepository.findAll()
-                .stream()
-                .map(employeeMapper::toDTO)
-                .toList();
+    // View All Employees
+    public List<Employee> getAllEmployees()
+    {
+        return employeeRepository.findAll();
     }
 
-    // Get employee by ID
-    public EmployeeDTO getEmployeeById(Long id) {
-
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
-
-        return employeeMapper.toDTO(employee);
+    // View Employee By ID
+    public Employee getEmployeeById(int id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
     }
 
-    // Update employee
-    public EmployeeDTO updateEmployee(Long id, EmployeeDTO dto) {
+    // Update Employee
+    public Employee updateEmployee(int id, Employee employee) {
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
+        Employee existingEmployee = getEmployeeById(id);
 
-        employee.setFirstName(dto.getFirstName());
-        employee.setLastName(dto.getLastName());
-        employee.setDepartment(dto.getDepartment());
-        employee.setPhone(dto.getPhone());
+        existingEmployee.setFirstName(employee.getFirstName());
+        existingEmployee.setLastName(employee.getLastName());
+        existingEmployee.setEmail(employee.getEmail());
+        existingEmployee.setDepartment(employee.getDepartment());
 
-        Employee updatedEmployee = employeeRepository.save(employee);
 
-        return employeeMapper.toDTO(updatedEmployee);
+        return employeeRepository.save(existingEmployee);
     }
 
-    // Delete employee
-    @Transactional
-    public void deleteEmployee(Long id) {
+    // Delete Employee
+    public void deleteEmployee(int id) {
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Employee not found"));
+        Employee employee = getEmployeeById(id);
 
-        userRepository.delete(employee.getUser());
+        employeeRepository.delete(employee);
     }
 }

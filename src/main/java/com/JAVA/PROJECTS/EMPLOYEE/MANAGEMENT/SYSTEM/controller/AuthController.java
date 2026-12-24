@@ -1,7 +1,7 @@
+
 package com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.controller;
 
-
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.RegisterDTO;
+import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.EmployeeRegistrationDTO;
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.service.UserService;
 
 import org.springframework.stereotype.Controller;
@@ -19,22 +19,30 @@ public class AuthController {
         this.userService = userService;
     }
 
-    // Display registration page
-    @GetMapping("/register")
-    public String showRegisterForm(Model model) {
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/login";
+    }
 
-        model.addAttribute("registerDTO", new RegisterDTO());
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String register(Model model) {
+
+        model.addAttribute("registration", new EmployeeRegistrationDTO());
 
         return "register";
     }
 
-    // Process registration form
     @PostMapping("/register")
-    public String registerEmployee(
-            @ModelAttribute("registerDTO") RegisterDTO dto) {
+    public String registerUser(
+            @ModelAttribute("registration") EmployeeRegistrationDTO dto) {
 
-        userService.registerEmployee(dto);
+        userService.registerUser(dto);
 
-        return "redirect:/login";
+        return "redirect:/login?registered";
     }
 }

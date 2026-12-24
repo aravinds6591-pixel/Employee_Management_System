@@ -1,61 +1,69 @@
 package com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.controller;
 
-
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.EmployeeDTO;
-import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.dto.RegisterDTO;
+import org.springframework.ui.Model;
+import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.entity.Employee;
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.service.EmployeeService;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
-@RestController
-@RequestMapping("/api/admin/employees")
+
+@Controller
 public class EmployeeController {
 
     private final EmployeeService employeeService;
 
     public EmployeeController(EmployeeService employeeService) {
+
         this.employeeService = employeeService;
     }
 
-    // 1. Add Employee
-    @PostMapping
-    public String addEmployee(@RequestBody RegisterDTO dto) {
+    // Get all employees
+    @GetMapping("/employees")
+    public String getAllEmployees(Model model) {
 
-        employeeService.addEmployee(dto);
-
-        return "Employee added successfully";
+        model.addAttribute("employees", employeeService.getAllEmployees());
+        return "employee-list";
     }
 
-    // 2. Get All Employees
-    @GetMapping
-    public List<EmployeeDTO> getAllEmployees() {
+    // Employee registration form
+    @GetMapping("/employees/new")
+    public String showAddForm(Model model) {
 
-        return employeeService.getAllEmployees();
+        model.addAttribute("employee", new Employee());
+        return "employee-form";
     }
 
-    // 3. Get Employee By ID
-    @GetMapping("/{id}")
-    public EmployeeDTO getEmployeeById(@PathVariable Long id) {
+    // Create a Employee
+    @PostMapping("/employees")
+    public String saveEmployee(@ModelAttribute Employee employee) {
 
-        return employeeService.getEmployeeById(id);
+        employeeService.saveEmployee(employee);
+        return "redirect:/employees";
     }
 
-    // 4. Update Employee
-    @PutMapping("/{id}")
-    public EmployeeDTO updateEmployee(
-            @PathVariable Long id,
-            @RequestBody EmployeeDTO dto) {
+    //  Edit Employee information
+    @GetMapping("/employees/edit/{id}")
+    public String showEditForm(@PathVariable int id, Model model) {
 
-        return employeeService.updateEmployee(id, dto);
+        Employee employee = employeeService.getEmployeeById(id);
+        model.addAttribute("employee", employee);
+        return "employee-form";
     }
 
-    // 5. Delete Employee
-    @DeleteMapping("/{id}")
-    public String deleteEmployee(@PathVariable Long id) {
+    // Update an employee
+    @PostMapping("/employees/update/{id}")
+    public String updateEmployee(@PathVariable int id, @ModelAttribute Employee employee) {
+
+        employeeService.updateEmployee(id, employee);
+        return "redirect:/employees";
+    }
+
+    // Delete an employee
+    @PostMapping("/employees/delete/{id}")
+    public String deleteEmployee(@PathVariable int id) {
 
         employeeService.deleteEmployee(id);
-
-        return "Employee deleted successfully";
+        return "redirect:/employees";
     }
 }

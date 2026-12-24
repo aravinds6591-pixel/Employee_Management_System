@@ -1,5 +1,6 @@
 package com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.service;
 
+
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.entity.User;
 import com.JAVA.PROJECTS.EMPLOYEE.MANAGEMENT.SYSTEM.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,14 +21,17 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found"));
+        User user = userRepository.findByUsername(username);
+
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found");
+        }
 
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
-                .authorities("ROLE_" + user.getRole().name())
+                .roles(user.getRole())
                 .build();
     }
 }
+
